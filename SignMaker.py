@@ -1,34 +1,41 @@
 from PIL import Image, ImageDraw, ImageFont
+from spritemapmanager import get_sprite_map
 
-from spritemapmanager import  get_sprite_map
 
-
-def CreateSign(line_count, seperators, symbols_left, symbols_right, text_left, text_right, arrows_enabled, arrows, width=800):
-
-    offset_symbols = [[0, 0] for i in range(line_count)]
+def CreateSign(
+    line_count,
+    separators,
+    symbols_left,
+    symbols_right,
+    text_left,
+    text_right,
+    arrows_enabled,
+    arrows,
+    width=800
+):
+    offset_symbols = [[0, 0] for _ in range(line_count)]
     # Group lines based on separators
     line_groups = []
     current_group = []
     for line in range(1, line_count + 1):
         current_group.append(line)
-        if line in seperators:
+        if line in separators:
             line_groups.append(current_group)
             current_group = []
     if current_group:
         line_groups.append(current_group)
 
-    print(line_groups)
-
-    height = (110 * line_count) + len(seperators)
+    height = (110 * line_count) + len(separators)
     YELLOW = '#FFC200FF'
     FONT_PATH = './Frutiger_bold.ttf'
     FONT_SIZE = 48
     font = ImageFont.truetype(FONT_PATH, FONT_SIZE)
-    symbols = Image.open('./textures/ImageWork.png')
     circle = Image.open('./textures/circleSingle.png')
-    arrow_path = {0: "./textures/arrow0.png", 45: "./textures/arrow45.png", 90: "./textures/arrow90.png",
-                  135: "./textures/arrow135.png", 180: "./textures/arrow180.png", 225: "./textures/arrow225.png",
-                  270: "./textures/arrow270.png", 315: "./textures/arrow315.png"}
+    arrow_path = {
+        0: "./textures/arrow0.png", 45: "./textures/arrow45.png", 90: "./textures/arrow90.png",
+        135: "./textures/arrow135.png", 180: "./textures/arrow180.png", 225: "./textures/arrow225.png",
+        270: "./textures/arrow270.png", 315: "./textures/arrow315.png"
+    }
 
     # Create new image with yellow background
     background = Image.new('RGBA', (width, height), YELLOW)
@@ -39,43 +46,61 @@ def CreateSign(line_count, seperators, symbols_left, symbols_right, text_left, t
     symbolsDraw = ImageDraw.Draw(symbolsImage)
 
     # Draw separators
-    for sep in seperators:
+    for sep in separators:
         y = (sep * 110) + offset_symbols[sep - 1][1]
         backgroundDraw.line([(0, y), (width, y)], fill='black', width=1)
         for offset in range(sep, len(offset_symbols)):
-            print(offset)
             offset_symbols[offset][1] += 1
-    print(offset_symbols)
 
-    # Draw arrows on the right side-
+    # Draw arrows on the right side
     for line, enabled_arrow_list in arrows_enabled.items():
         if enabled_arrow_list[1]:
             arrow = Image.open(arrow_path[arrows[line][1]])
-            foreground.paste(arrow, (width - 72, 28 + (line - 1) * 110), arrow)
+            foreground.paste(arrow, (width - 72, 20 + (line - 1) * 110), arrow)
             # Offset lines with the arrow
             for group in line_groups:
                 if line in group:
                     for gline in group:
                         offset_symbols[gline - 1][0] -= 72
 
-    # Draw Symbols on the right side
-    for line, symbol_name_list in symbols_right.items():
+    # Draw Symbols and Text on the right side
+    for line in range(1, line_count + 1):
         line_index = line - 1
         sr_count = 1
-        for i, symbol_name in enumerate(symbol_name_list):
-            symbol = get_sprite_map(symbol_name)
-            foreground.paste(circle, (width - (sr_count * 65) + offset_symbols[line_index][0],
-                                      23 + ((line_index) * 110) + offset_symbols[line_index][1]), circle)
-            symbolsImage.paste(symbol.img(), (width - (sr_count * 65) + 11 + offset_symbols[line_index][0],
-                                              25 + ((line_index) * 110) + offset_symbols[line_index][1]), symbol.img())
-            sr_count += 1
+        if line in symbols_right:
+            for symbol_name in symbols_right[line]:
+                symbol = get_sprite_map(symbol_name)
+                foreground.paste(
+                    circle,
+                    (width - (sr_count * 65) + offset_symbols[line_index][0], 23 + (line_index * 110) + offset_symbols[line_index][1]),
+                    circle
+                )
+                if symbol.size == 1:
+                    symbolsImage.paste(
+                        symbol.img(),
+                        (width - (sr_count * 65) + 11 + offset_symbols[line_index][0], 25 + (line_index * 110) + offset_symbols[line_index][1]),
+                        symbol.img()
+                    )
+                elif symbol.size == 2:
+                    symbolsImage.paste(
+                        symbol.img(),
+                        (width - (sr_count * 65) - 2 + offset_symbols[line_index][0], 25 + (line_index * 110) + offset_symbols[line_index][1]),
+                        symbol.img()
+                    )
+                sr_count += 1
         # Draw Text on the right side
         if line in text_right:
             l = font.getlength(text_right[line])
-            print(offset_symbols[line_index][0])
-            foregroundDraw.text((width - ((sr_count - 1) * 65) - 10 - l + offset_symbols[line_index][0],
-                                 35 + ((line_index) * 110) + offset_symbols[line_index][1]), text_right[line],
-                                font=font, fill='black')
+            if sr_count > 1:
+                foregroundDraw.text(
+                    (width - ((sr_count - 1) * 65) - 10 - l + offset_symbols[line_index][0], 35 + (line_index * 110) + offset_symbols[line_index][1]),
+                    text_right[line], font=font, fill='black'
+                )
+            else:
+                foregroundDraw.text(
+                    (width - 10 - l + offset_symbols[line_index][0], 35 + (line_index * 110) + offset_symbols[line_index][1]),
+                    text_right[line], font=font, fill='black'
+                )
 
     for offset in offset_symbols:
         offset[0] = 0
@@ -84,36 +109,63 @@ def CreateSign(line_count, seperators, symbols_left, symbols_right, text_left, t
     for line, enabled_arrow_list in arrows_enabled.items():
         if enabled_arrow_list[0]:
             arrow = Image.open(arrow_path[arrows[line][0]])
-            foreground.paste(arrow, (0, 28 + (line - 1) * 110), arrow)
+            foreground.paste(arrow, (0, 20 + (line - 1) * 110), arrow)
             # Offset lines with the arrow
             for group in line_groups:
                 if line in group:
                     for gline in group:
                         offset_symbols[gline - 1][0] += 72
 
-    # Draw Symbols on the left side
-    for line, symbol_name_list in symbols_left.items():
+    # Draw Symbols and Text on the left side
+    for line in range(1, line_count + 1):
         line_index = line - 1
         sl_count = 1
-        for i, symbol_name in enumerate(symbol_name_list):
-            symbol = get_sprite_map(symbol_name)
-            foreground.paste(circle, ((sl_count - 1) * 65 + offset_symbols[line_index][0],
-                                      23 + ((line_index) * 110) + offset_symbols[line_index][1]), circle)
-            symbolsImage.paste(symbol.img(), ((sl_count - 1) * 65 + 11 + offset_symbols[line_index][0],
-                                              25 + ((line_index) * 110) + offset_symbols[line_index][1]), symbol.img())
-
-            sl_count += 1
+        if line in symbols_left:
+            for symbol_name in symbols_left[line]:
+                symbol = get_sprite_map(symbol_name)
+                foreground.paste(
+                    circle,
+                    ((sl_count - 1) * 65 + offset_symbols[line_index][0], 23 + (line_index * 110) + offset_symbols[line_index][1]),
+                    circle
+                )
+                if symbol.size == 1:
+                    symbolsImage.paste(
+                        symbol.img(),
+                        ((sl_count - 1) * 65 + 11 + offset_symbols[line_index][0], 25 + (line_index * 110) + offset_symbols[line_index][1]),
+                        symbol.img()
+                    )
+                elif symbol.size == 2:
+                    symbolsImage.paste(
+                        symbol.img(),
+                        ((sl_count - 1) * 65 + offset_symbols[line_index][0], 25 + (line_index * 110) + offset_symbols[line_index][1]),
+                        symbol.img()
+                    )
+                sl_count += 1
         # Draw Text on the left side
         if line in text_left:
             l = font.getlength(text_left[line])
-            foregroundDraw.text((11 + offset_symbols[line_index][0] + (sl_count-1)*65,
-                                  35 + ((line_index) * 110) + offset_symbols[line_index][1]), text_left[line],
-                                font=font, fill='black')
+            if sl_count > 1:
+                foregroundDraw.text(
+                    (11 + offset_symbols[line_index][0] + (sl_count - 1) * 65, 35 + (line_index * 110) + offset_symbols[line_index][1]),
+                    text_left[line], font=font, fill='black'
+                )
+            else:
+                foregroundDraw.text(
+                    (11 + offset_symbols[line_index][0], 35 + (line_index * 110) + offset_symbols[line_index][1]),
+                    text_left[line], font=font, fill='black'
+                )
 
     output_file = "output.png"
     background.paste(foreground, (0, 0), foreground)
     background.paste(symbolsImage, (0, 0), symbolsImage)
     background.save(output_file)
 
-
-CreateSign(2,[1],{1: ["toilet", "mother_room"], 2: ["lost_luggage", "train_fast", "waiting_room"]},{1: ["toilet", "train", "food", "lift"], 2: ["train"]},{1: "Departures"},{2: "Arrivals"},{1: [True, False], 2: [True, True]},{1: [0, 0], 2: [0, 45]})
+# Example usage (remove or comment out in production):
+# CreateSign(
+#     2, [1],
+#     {1: ["toilet", "mother_room"], 2: ["lost_luggage", "train_fast", "waiting_room"]},
+#     {1: ["toilet", "train", "food", "lift"], 2: ["train"]},
+#     {1: "Departures"}, {2: "Arrivals"},
+#     {1: [True, False], 2: [True, True]},
+#     {1: [0, 0], 2: [0, 45]}
+# )

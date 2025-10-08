@@ -201,11 +201,36 @@
         function updateLines() {
             const lineCount = parseInt(document.getElementById('lineCount').value);
             const container = document.getElementById('linesContainer');
+
+            // Save existing form data before regenerating
+            const existingData = {};
+            const existingInputs = container.querySelectorAll('input, select');
+            existingInputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    existingData[input.name] = input.checked;
+                } else {
+                    existingData[input.name] = input.value;
+                }
+            });
+
+            // Clear and regenerate the container
             container.innerHTML = '';
 
             for (let i = 1; i <= lineCount; i++) {
                 container.innerHTML += createLineSection(i);
             }
+
+            // Restore the saved data
+            Object.keys(existingData).forEach(name => {
+                const input = container.querySelector(`[name="${name}"]`);
+                if (input) {
+                    if (input.type === 'checkbox') {
+                        input.checked = existingData[name];
+                    } else {
+                        input.value = existingData[name];
+                    }
+                }
+            });
 
             generateSign();
         }
