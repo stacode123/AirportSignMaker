@@ -30,12 +30,55 @@ def CreateSign(
     FONT_PATH = './Frutiger_bold.ttf'
     FONT_SIZE = 48
     font = ImageFont.truetype(FONT_PATH, FONT_SIZE)
-    circle = Image.open('./textures/circleSingle.png')
+
+    # Load all circle images
+    circle_images = {
+        'single': Image.open('./textures/circleSingle.png'),
+        'up': Image.open('./textures/circleUp.png'),
+        'down': Image.open('./textures/circleDown.png'),
+        'full': Image.open('./textures/circleFull.png')
+    }
+
     arrow_path = {
         0: "./textures/arrow0.png", 45: "./textures/arrow45.png", 90: "./textures/arrow90.png",
         135: "./textures/arrow135.png", 180: "./textures/arrow180.png", 225: "./textures/arrow225.png",
         270: "./textures/arrow270.png", 315: "./textures/arrow315.png"
     }
+
+    # Helper function to get the group that contains a specific line
+    def get_line_group(line_num):
+        for group in line_groups:
+            if line_num in group:
+                return group
+        return []
+
+    # Helper function to determine which circle to use
+    def get_circle_type(line_num, symbol_index, symbols_dict):
+        group = get_line_group(line_num)
+        has_above = False
+        has_below = False
+
+        # Check for symbol above in the same group
+        above_line = line_num - 1
+        if above_line in group and above_line in symbols_dict:
+            if len(symbols_dict[above_line]) > symbol_index:
+                has_above = True
+
+        # Check for symbol below in the same group
+        below_line = line_num + 1
+        if below_line in group and below_line in symbols_dict:
+            if len(symbols_dict[below_line]) > symbol_index:
+                has_below = True
+
+        # Return appropriate circle type
+        if has_above and has_below:
+            return 'full'
+        elif has_above and not has_below:
+            return 'up'
+        elif not has_above and has_below:
+            return 'down'
+        else:
+            return 'single'
 
     # Create new image with yellow background
     background = Image.new('RGBA', (width, height), YELLOW)
@@ -43,7 +86,6 @@ def CreateSign(
     foreground = Image.new('RGBA', (width, height), (0, 0, 0, 0))
     foregroundDraw = ImageDraw.Draw(foreground)
     symbolsImage = Image.new('RGBA', (width, height), (0, 0, 0, 0))
-    symbolsDraw = ImageDraw.Draw(symbolsImage)
 
     # Draw separators
     for sep in separators:
@@ -68,8 +110,24 @@ def CreateSign(
         line_index = line - 1
         sr_count = 1
         if line in symbols_right:
-            for symbol_name in symbols_right[line]:
+            for symbol_index, symbol_name in enumerate(symbols_right[line]):
                 symbol = get_sprite_map(symbol_name)
+
+                # Get the appropriate circle type
+                circle_type = get_circle_type(line, symbol_index, symbols_right)
+                circle = circle_images[circle_type]
+
+                # Draw black filler between connected symbols
+                if circle_type in ['full', 'down']:
+                    # There's a symbol above, draw black filler to connect
+                    filler_x = width - (sr_count * 65) + offset_symbols[line_index][0]
+                    filler_y = (line_index * 110) + offset_symbols[line_index][1]+64
+                    filler_height = 68
+                    foregroundDraw.rectangle(
+                        [(filler_x, filler_y), (filler_x + 63, filler_y + filler_height)],
+                        fill='black'
+                    )
+
                 foreground.paste(
                     circle,
                     (width - (sr_count * 65) + offset_symbols[line_index][0], 23 + (line_index * 110) + offset_symbols[line_index][1]),
@@ -121,8 +179,24 @@ def CreateSign(
         line_index = line - 1
         sl_count = 1
         if line in symbols_left:
-            for symbol_name in symbols_left[line]:
+            for symbol_index, symbol_name in enumerate(symbols_left[line]):
                 symbol = get_sprite_map(symbol_name)
+
+                # Get the appropriate circle type
+                circle_type = get_circle_type(line, symbol_index, symbols_left)
+                circle = circle_images[circle_type]
+
+                # Draw black filler between connected symbols
+                if circle_type in ['full', 'down']:
+                    # There's a symbol above, draw black filler to connect
+                    filler_x = (sl_count - 1) * 65 + offset_symbols[line_index][0]
+                    filler_y = (line_index * 110) + offset_symbols[line_index][1]+64
+                    filler_height = 68
+                    foregroundDraw.rectangle(
+                        [(filler_x, filler_y), (filler_x + 63, filler_y + filler_height)],
+                        fill='black'
+                    )
+
                 foreground.paste(
                     circle,
                     ((sl_count - 1) * 65 + offset_symbols[line_index][0], 23 + (line_index * 110) + offset_symbols[line_index][1]),
@@ -161,11 +235,11 @@ def CreateSign(
     background.save(output_file)
 
 # Example usage (remove or comment out in production):
-# CreateSign(
-#     2, [1],
-#     {1: ["toilet", "mother_room"], 2: ["lost_luggage", "train_fast", "waiting_room"]},
-#     {1: ["toilet", "train", "food", "lift"], 2: ["train"]},
-#     {1: "Departures"}, {2: "Arrivals"},
-#     {1: [True, False], 2: [True, True]},
-#     {1: [0, 0], 2: [0, 45]}
-# )
+CreateSign(
+    2, [],
+    {1: ["toilet", "mother_room"], 2: ["lost_luggage", "train_fast", "waiting_room"]},
+    {1: ["toilet", "train", "food", "lift"], 2: ["train"]},
+    {1: "Departures"}, {2: "Arrivals"},
+    {1: [True, False], 2: [True, True]},
+    {1: [0, 0], 2: [0, 45]}
+)
