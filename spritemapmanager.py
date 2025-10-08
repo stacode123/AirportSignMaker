@@ -11,11 +11,11 @@ spritemapsmall = {
     "chapel":[87,62],
     "train":[130,62],
     "exit_left":[173,62],
-    "parking":[1,124],
-    "lost_luggage":[44,124],
-    "train_fast":[87,124],
-    "luggage_collection":[130,124],
-    "waiting_room":[173,124],
+    "parking":[1,123],
+    "lost_luggage":[44,123],
+    "train_fast":[87,123],
+    "luggage_collection":[130,123],
+    "waiting_room":[173,123],
 }
 spritemapbig={
     "lost_items":[216,1],
@@ -23,9 +23,9 @@ spritemapbig={
     "bus":[216,62],
     "em_exit_left":[284,62],
     "hotel":[352,62],
-    "departures":[216,124],
-    "em_exit_right":[284,124],
-    "arrivals":[352,124],
+    "departures":[216,123],
+    "em_exit_right":[284,123],
+    "arrivals":[352,123],
 }
 class sprite:
     def __init__(self, size, x, y):
