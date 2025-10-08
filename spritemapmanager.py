@@ -40,8 +40,6 @@ class sprite:
 
     def img(self):
         img= Image.open("./textures/ImageWork.png")
-        print(self.x, self.y)
-        print(self.rangex, self.rangey)
         img = img.crop((self.x, self.y, self.rangex, self.rangey))
         return img
 
