@@ -51,8 +51,15 @@ def CreateSign(
     FONT_SIZE = 48
     CIRCLE_OFFSET_Y = 23
     ARROW_OFFSET_Y = 20
+    TEXT_OFFSET_Y = 35
+    SYMBOL_OFFSET_Y = 25
     SYMBOL_SPACING = 65
     ARROW_WIDTH = 72
+
+    # Calculate vertical centering offset for content within line_height
+    # Standard line height is 110, with content centered around middle
+    vertical_center_offset = (line_height - 110) // 2
+
     FILLER_START_Y = 64
     FILLER_HEIGHT = 68
 
@@ -130,7 +137,7 @@ def CreateSign(
     for line, enabled_arrow_list in arrows_enabled.items():
         if enabled_arrow_list[1]:
             arrow = Image.open(arrow_path[arrows[line][1]])
-            foreground.paste(arrow, (width - ARROW_WIDTH, ARROW_OFFSET_Y + (line - 1) * line_height), arrow)
+            foreground.paste(arrow, (width - ARROW_WIDTH, ARROW_OFFSET_Y + (line - 1) * line_height + vertical_center_offset), arrow)
             # Offset lines with the arrow
             for group in line_groups:
                 if line in group:
@@ -151,7 +158,7 @@ def CreateSign(
                 # Draw black filler between connected symbols
                 if circle_type in ['full', 'down']:
                     filler_x = width - (sr_count * SYMBOL_SPACING) + offset_symbols[line_index][0]
-                    filler_y = (line_index * line_height) + offset_symbols[line_index][1] + FILLER_START_Y
+                    filler_y = (line_index * line_height) + offset_symbols[line_index][1] + FILLER_START_Y + vertical_center_offset
                     foregroundDraw.rectangle(
                         [(filler_x, filler_y), (filler_x + 63, filler_y + FILLER_HEIGHT)],
                         fill='black'
@@ -161,7 +168,7 @@ def CreateSign(
                 foreground.paste(
                     circle,
                     (width - (sr_count * SYMBOL_SPACING) + offset_symbols[line_index][0],
-                     CIRCLE_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1]),
+                     CIRCLE_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                     circle
                 )
 
@@ -170,14 +177,14 @@ def CreateSign(
                     symbolsImage.paste(
                         symbol.img(),
                         (width - (sr_count * SYMBOL_SPACING) + 11 + offset_symbols[line_index][0],
-                         25 + (line_index * line_height) + offset_symbols[line_index][1]),
+                         SYMBOL_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                         symbol.img()
                     )
                 elif symbol.size == 2:
                     symbolsImage.paste(
                         symbol.img(),
                         (width - (sr_count * SYMBOL_SPACING) - 2 + offset_symbols[line_index][0],
-                         25 + (line_index * line_height) + offset_symbols[line_index][1]),
+                         SYMBOL_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                         symbol.img()
                     )
                 sr_count += 1
@@ -188,13 +195,13 @@ def CreateSign(
             if sr_count > 1:
                 foregroundDraw.text(
                     (width - ((sr_count - 1) * SYMBOL_SPACING) - 10 - l + offset_symbols[line_index][0],
-                     35 + (line_index * line_height) + offset_symbols[line_index][1]),
+                     TEXT_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                     text_right[line], font=font, fill='black'
                 )
             else:
                 foregroundDraw.text(
                     (width - 10 - l + offset_symbols[line_index][0],
-                     35 + (line_index * line_height) + offset_symbols[line_index][1]),
+                     TEXT_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                     text_right[line], font=font, fill='black'
                 )
 
@@ -206,7 +213,7 @@ def CreateSign(
     for line, enabled_arrow_list in arrows_enabled.items():
         if enabled_arrow_list[0]:
             arrow = Image.open(arrow_path[arrows[line][0]])
-            foreground.paste(arrow, (0, ARROW_OFFSET_Y + (line - 1) * line_height), arrow)
+            foreground.paste(arrow, (0, ARROW_OFFSET_Y + (line - 1) * line_height + vertical_center_offset), arrow)
             # Offset lines with the arrow
             for group in line_groups:
                 if line in group:
@@ -228,7 +235,7 @@ def CreateSign(
                 # Draw black filler between connected symbols
                 if circle_type in ['full', 'down']:
                     filler_x = (sl_count - 1) * SYMBOL_SPACING + offset_symbols[line_index][0]
-                    filler_y = (line_index * line_height) + offset_symbols[line_index][1] + FILLER_START_Y
+                    filler_y = (line_index * line_height) + offset_symbols[line_index][1] + FILLER_START_Y + vertical_center_offset
                     foregroundDraw.rectangle(
                         [(filler_x, filler_y), (filler_x + 63, filler_y + FILLER_HEIGHT)],
                         fill='black'
@@ -238,7 +245,7 @@ def CreateSign(
                 foreground.paste(
                     circle,
                     ((sl_count - 1) * SYMBOL_SPACING + offset_symbols[line_index][0],
-                     CIRCLE_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1]),
+                     CIRCLE_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                     circle
                 )
 
@@ -247,14 +254,14 @@ def CreateSign(
                     symbolsImage.paste(
                         symbol.img(),
                         ((sl_count - 1) * SYMBOL_SPACING + 11 + offset_symbols[line_index][0],
-                         25 + (line_index * line_height) + offset_symbols[line_index][1]),
+                         SYMBOL_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                         symbol.img()
                     )
                 elif symbol.size == 2:
                     symbolsImage.paste(
                         symbol.img(),
                         ((sl_count - 1) * SYMBOL_SPACING + offset_symbols[line_index][0],
-                         25 + (line_index * line_height) + offset_symbols[line_index][1]),
+                         SYMBOL_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                         symbol.img()
                     )
                 sl_count += 1
@@ -265,13 +272,13 @@ def CreateSign(
             if sl_count > 1:
                 foregroundDraw.text(
                     (11 + offset_symbols[line_index][0] + (sl_count - 1) * SYMBOL_SPACING,
-                     35 + (line_index * line_height) + offset_symbols[line_index][1]),
+                     TEXT_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                     text_left[line], font=font, fill='black'
                 )
             else:
                 foregroundDraw.text(
                     (11 + offset_symbols[line_index][0],
-                     35 + (line_index * line_height) + offset_symbols[line_index][1]),
+                     TEXT_OFFSET_Y + (line_index * line_height) + offset_symbols[line_index][1] + vertical_center_offset),
                     text_left[line], font=font, fill='black'
                 )
 
@@ -283,15 +290,15 @@ def CreateSign(
 
 
 # Example usage (remove or comment out in production):
-CreateSign(
-    line_count=2,
-    separators=[],
-    symbols_left={1: ["toilet", "mother_room"], 2: ["lost_luggage", "train_fast", "waiting_room"]},
-    symbols_right={1: ["toilet", "train", "food", "lift"], 2: ["train"]},
-    text_left={1: "Departures"},
-    text_right={2: "Arrivals"},
-    arrows_enabled={1: [True, False], 2: [True, True]},
-    arrows={1: [0, 0], 2: [0, 45]},
-    width=800,
-    line_height=90
-)
+# CreateSign(
+#     line_count=1,
+#     separators=[],
+#     symbols_left={1: ["lift"]},
+#     symbols_right={1: ["toilet", "train"]},
+#     text_left={1: "Departures"},
+#     text_right={1: "Ar"},
+#     arrows_enabled={1: [True, False], 2: [True, True]},
+#     arrows={1: [0, 0], 2: [0, 45]},
+#     width=800,
+#     line_height=90
+# )
