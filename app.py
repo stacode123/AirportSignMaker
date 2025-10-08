@@ -56,7 +56,7 @@ def generate_sign():
 
         # Generate the sign with custom width
         CreateSign(line_count, separators, symbols_left, symbols_right,
-                  text_left, text_right, arrows_enabled, arrows, width)
+                  text_left, text_right, arrows_enabled, arrows, width,90)
 
         return jsonify({'success': True, 'image_url': '/get_image'})
 
