@@ -1,8 +1,8 @@
 from PIL import Image, ImageDraw, ImageFont
-from spritemapmanager import get_sprite_map
+from spritemapmanagerAirport import get_sprite_map
 
 
-def CreateSign(
+def CreateAirportSign(
     line_count,
     separators,
     symbols_left,
@@ -47,7 +47,7 @@ def CreateSign(
 
     # Constants
     YELLOW = '#FFC200FF'
-    FONT_PATH = './Frutiger_bold.ttf'
+    FONT_PATH = 'Frutiger_bold.ttf'
     FONT_SIZE = 48
     CIRCLE_OFFSET_Y = 23
     ARROW_OFFSET_Y = 20
@@ -67,10 +67,10 @@ def CreateSign(
 
     # Load all circle images
     circle_images = {
-        'single': Image.open('./textures/circleSingle.png'),
-        'up': Image.open('./textures/circleUp.png'),
-        'down': Image.open('./textures/circleDown.png'),
-        'full': Image.open('./textures/circleFull.png')
+        'single': Image.open('./textures/Airport/circleSingle.png'),
+        'up': Image.open('./textures/Airport/circleUp.png'),
+        'down': Image.open('./textures/Airport/circleDown.png'),
+        'full': Image.open('./textures/Airport/circleFull.png')
     }
 
     arrow_path = {

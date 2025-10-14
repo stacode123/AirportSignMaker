@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, jsonify, send_file
-from SignMaker import CreateSign
-from spritemapmanager import spritemapsmall, spritemapbig
+from generators.AirportSignMaker import CreateAirportSign
+from spritemapmanagerAirport import spritemapsmall, spritemapbig
 
 app = Flask(__name__)
 
@@ -8,7 +8,12 @@ app = Flask(__name__)
 available_symbols = list(spritemapsmall.keys()) + list(spritemapbig.keys())
 
 @app.route('/')
-def index():
+def main():
+    return render_template('main.html')
+
+
+@app.route('/airport')
+def airport_sign():
     return render_template('index.html', symbols=available_symbols)
 
 @app.route('/generate_sign', methods=['POST'])
@@ -55,8 +60,8 @@ def generate_sign():
             arrows[i] = [arrow_left_angle, arrow_right_angle]
 
         # Generate the sign with custom width
-        CreateSign(line_count, separators, symbols_left, symbols_right,
-                  text_left, text_right, arrows_enabled, arrows, width,90)
+        CreateAirportSign(line_count, separators, symbols_left, symbols_right,
+                          text_left, text_right, arrows_enabled, arrows, width, 90)
 
         return jsonify({'success': True, 'image_url': '/get_image'})
 

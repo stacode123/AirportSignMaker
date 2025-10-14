@@ -39,7 +39,7 @@ class sprite:
         self.rangey = y+60
 
     def img(self):
-        img= Image.open("./textures/ImageWork.png")
+        img= Image.open("textures/Airport/ImageWork.png")
         img = img.crop((self.x, self.y, self.rangex, self.rangey))
         return img
 
